@@ -536,7 +536,7 @@ json_bool json_object_has_embedded_nul(const struct json_object *jso)
 {
 	if (!jso)
 		return 0;
-	return jso->o_type & _json_type_embedded_nul;
+	return (jso->o_type & _json_type_embedded_nul) != 0;
 }
 
 void *json_object_get_userdata(json_object *jso)
@@ -1615,7 +1615,9 @@ static struct json_object *_json_object_new_string(const char *s, const size_t l
 		{
 			// We stopped before the indicated end, so
 			// we must have hit an embedded nul character.
-			trail_len -= (dest_after_nul - jso->c_string.idata);
+			size_t copied = dest_after_nul - jso->c_string.idata;
+			trail_len -= copied;
+			s_after_nul += copied;
 			embedded_nul_indicator = 1;
 		}
 	}
@@ -1639,7 +1641,7 @@ struct json_object *json_object_new_string(const char *s)
 
 struct json_object *json_object_new_string_len(const char *s, const int len)
 {
-	return _json_object_new_string(s, len, -1);
+	return _json_object_new_string(s, len, 0);
 }
 
 struct json_object *json_object_new_bytes(const char *s, const int len, int has_embedded_nul)

@@ -13,6 +13,13 @@
 #include "json_object.h"
 #include "json_tokener.h"
 
+static void show(const char *what, struct json_object *jso)
+{
+	printf("%s: %s, has_embedded_nul=%d, get_string() %s\n", what,
+	       json_object_to_json_string(jso), json_object_has_embedded_nul(jso),
+	       json_object_get_string(jso) ? "is not NULL" : "is NULL");
+}
+
 int main(void)
 {
 	/* this test has a space after the null character. check that it's still included */
@@ -82,5 +89,17 @@ int main(void)
 		puts("ERROR: failed to parse");
 	}
 	json_tokener_free(tok);
+
+	/* Both detect the nul, and keep the bytes after it */
+	struct json_object *with_len = json_object_new_string_len("ab\0cd", 5);
+	struct json_object *bytes = json_object_new_bytes("ab\0cd", 5, 0);
+	struct json_object *copy = NULL;
+	show("new_string_len(\"ab\\0cd\", 5)", with_len);
+	show("new_bytes(\"ab\\0cd\", 5, 0)", bytes);
+	if (json_object_deep_copy(with_len, &copy, NULL) == 0)
+		show("deep copy", copy);
+	json_object_put(copy);
+	json_object_put(bytes);
+	json_object_put(with_len);
 	return retval;
 }
