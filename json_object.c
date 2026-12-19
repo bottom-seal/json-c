@@ -1741,6 +1741,7 @@ static int _json_object_set_string_len(json_object *jso, const char *s, size_t l
 			free(JC_STRING(jso)->c_string.pdata);
 		JC_STRING(jso)->c_string.pdata = dstbuf;
 		JC_STRING(jso)->len = -(ssize_t)len;
+		jso->o_type = json_type_string | (has_embedded_nul ? _json_type_embedded_nul : 0);
 		return 1;
 	}
 	else if (JC_STRING(jso)->len < 0)
